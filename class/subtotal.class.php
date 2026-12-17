@@ -105,7 +105,7 @@ class TSubtotal {
 	 * @return int
 	 *
 	 */
-	static function addSubTotalLine(&$object, $label, $qty, $rang=-1, $desc = '') {
+	static function addSubTotalLine(&$object, $label, $qty, $rang=-1, $desc = '', $generateDoc = true) {
 
 		$res = 0;
 
@@ -135,7 +135,7 @@ class TSubtotal {
 			if($object->element=='facture')
             {
                 /** @var Facture $object */
-                $res =  $object->addline($desc, 0,$qty,0,0,0,0,0,'','',0,0,'','HT',0,9,$rang, TSubtotal::$module_number, '', 0, 0, null, 0, $label);
+                $res =  $object->addline($desc, 0,$qty,0,0,0,0,0,'','',0,0,'','HT',0,9,$rang, TSubtotal::$module_number, '', 0, 0, null, 0, $label, 0, 100, 0, null, 0, '', $generateDoc ? 0 : 1);
             }
 			elseif($object->element=='invoice_supplier') {
                 /** @var FactureFournisseur $object */
@@ -170,7 +170,9 @@ class TSubtotal {
 
 		}
 
-		self::generateDoc($object);
+		if ($generateDoc) {
+			self::generateDoc($object);
+		}
 
 		return $res;
 	}
@@ -269,7 +271,7 @@ class TSubtotal {
 		}
 	}
 
-	public static function addTitle(&$object, $label, $level, $rang=-1, $desc = '')
+	public static function addTitle(&$object, $label, $level, $rang=-1, $desc = '', $generateDoc = true)
 	/**
 	 * @param CommonObject $object
 	 * @param string       $label
@@ -279,10 +281,10 @@ class TSubtotal {
 	 * @return int
 	 */
 	{
-		return self::addSubTotalLine($object, $label, $level, $rang, $desc);
+		return self::addSubTotalLine($object, $label, $level, $rang, $desc, $generateDoc);
 	}
 
-	public static function addTotal(&$object, $label, $level, $rang=-1)
+	public static function addTotal(&$object, $label, $level, $rang=-1, $generateDoc = true)
 	/**
 	 * @param CommonObject $object
 	 * @param string       $label
@@ -291,7 +293,7 @@ class TSubtotal {
 	 * @return int
 	 */
 	{
-		return self::addSubTotalLine($object, $label, (100-$level), $rang);
+		return self::addSubTotalLine($object, $label, (100-$level), $rang, '', $generateDoc);
 	}
 
 	/**

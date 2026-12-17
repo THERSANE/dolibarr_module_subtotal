@@ -313,15 +313,24 @@ class Interfacesubtotaltrigger extends DolibarrTriggers
 				    else $current_fk_commande = TSubtotal::getOrderIdFromLineId($this->db, $object->origin_id, $is_supplier);
 				    $last_fk_commandedet = TSubtotal::getLastLineOrderId($this->db, $current_fk_commande, $is_supplier);
 
-				    if (!$is_supplier){
+				    // Loading the invoice loads all its lines and their extrafields: done only when a title or a subtotal
+				    // has to be inserted. To move the line, the id of the invoice is enough.
+				    $needTitle = ($current_fk_commande != $subtotal_bloc_previous_fk_commande && !empty($current_fk_commande));
+				    $needTotal = ($last_fk_commandedet === (int) $object->origin_id && !empty($current_fk_commande));
+
+				    if (!$is_supplier) {
 				        $facture = new Facture($this->db);
-				        $ret = $facture->fetch($object->fk_facture);
-                    }
-				    else
-                    {
+				        $fk_facture = (int) $object->fk_facture;
+                    } else {
 				        $facture = new FactureFournisseur($this->db);
-				        $ret = $facture->fetch($object->fk_facture_fourn);
+				        $fk_facture = (int) $object->fk_facture_fourn;
                     }
+				    if ($needTitle || $needTotal) {
+				        $ret = $facture->fetch($fk_facture);
+				    } else {
+				        $facture->id = $fk_facture;
+				        $ret = $fk_facture;
+				    }
 					$rang = 0;
 
 				    if ($ret > 0 && !$subtotal_bloc_already_add_st)
@@ -349,7 +358,7 @@ class Interfacesubtotaltrigger extends DolibarrTriggers
 
                             if(!empty($current_fk_commande)) {
                                 $subtotal_skip = true;
-                                TSubtotal::addTitle($facture, $label, 1, $rang, $desc);
+                                TSubtotal::addTitle($facture, $label, 1, $rang, $desc, false);
                                 $rang++;
                             }
                         }
@@ -364,7 +373,7 @@ class Interfacesubtotaltrigger extends DolibarrTriggers
                             $subtotal_skip = true;
                             $subtotal_bloc_already_add_st = 1;
 							$rang+=2; // pour eviter un bug de décalage ou le sous total ce retrouve apres le nouveau titre : dug constaté en V16 ne doit pas avoir d'impact sur les anciennes versions
-                            TSubtotal::addTotal($facture, $langs->trans('SubTotal'), 1, $rang);
+                            TSubtotal::addTotal($facture, $langs->trans('SubTotal'), 1, $rang, false);
                             $subtotal_bloc_already_add_st = 0;
                             $rang++;
 					    }

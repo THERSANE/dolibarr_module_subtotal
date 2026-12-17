@@ -3,6 +3,7 @@ All notable changes to this project will be documented in this file.
 
 # [Unreleased]
 
+- FIX : Mass billing of orders: PDF no longer generated for each title and subtotal added, invoice loaded only when a title or subtotal is added - *17/12/2026* - 3.27.2  
 - FIX : NC column missing on lines reloaded or added without reloading the page (reloadDocumentLine JS hook) - *09/10/2026* - 3.27.1  
 - NEW : Use v20 dropdown for action buttons & fix buttons orders - *01/10/2024* - 3.27.0  
      Use SUBTOTAL_FORCE_EXPLODE_ACTION_BTN hidden conf to disable behavior
